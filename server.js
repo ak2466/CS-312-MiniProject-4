@@ -1,6 +1,7 @@
 import express from "express";
-import path from "path";
 import pg from "pg";
+import cors from "cors";
+import path from 'path';
 import { fileURLToPath } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -9,21 +10,18 @@ const __dirname = path.dirname(__filename);
 const app = express();
 const port = 3000;
 
-// Define view engine and views dir
-app.set('view engine', 'ejs');
-app.set('views', path.join(__dirname, 'views'));
-
 // Add middleware
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static('static'))
 app.use(express.json());
+app.use(cors());
 
 // Create database connection
 const db = new pg.Pool({
     user: "postgres",
     host: "localhost",
     database: "blogdb",
-    password: "postgresPassword",
+    password: "",
     port: 5432
 });
 
@@ -76,7 +74,7 @@ class Post {
 }
 
 // Define get route
-app.get('/', async (req, res) => {
+app.get('/api/blogs', async (req, res) => {
 
     try {
 
@@ -87,42 +85,47 @@ app.get('/', async (req, res) => {
         blog.posts = posts;
 
         // Send to the front
-        res.render('index.ejs', { blog: blog, user: currentUser});
+        res.json(posts);
     }
     catch (err) {
-        res.status(500).send("Error loading blog posts");
+        res.status(500).json({success: false, message: "Error loading blog posts"});
     }
 });
 
 // Define post route (post creation)
-app.post("/submit-post", async (req, res) => {
+app.post("/api/blogs", async (req, res) => {
 
-    if (currentUser) {
-        try {
-            // Attempt the query
-            const insertQuery = `INSERT INTO blogs (creator_user_id, title, body)
-                VALUES ($1, $2, $3) RETURNING *`;
+    const {title, content, creator_user_id} = req.body;
 
-            await db.query(insertQuery, [currentUser.username, req.body.title, req.body.content]);
+    if (!creator_user_id) { 
+        return res.status(401).json({ 
+            success: false, 
+            message: 'User ID missing. Please sign in.' 
+        });
+    }
 
-            // THEN redirect
-            res.redirect('/');
+    try {
+        // Attempt the query
+        const insertQuery = `INSERT INTO blogs (creator_user_id, title, body)
+            VALUES ($1, $2, $3) RETURNING *`;
 
-        }
-        catch (err) {
+        const result = await db.query(insertQuery, [currentUser.username, req.body.title, req.body.content]);
 
-            console.error("Error occured while submitting post", err);
-            res.status(500).send('Error saving post.');
-        }
-        finally {
-        }
-    } else {
-        res.status(401).send('Not signed in. Please make an account or sign in before making a post.')
+        // THEN redirect
+        res.status(201).json( {success: true, post: result.rows[0]});
+
+    }
+    catch (err) {
+
+        console.error("Error occured while submitting post", err);
+        res.status(500).json({success: false, message: 'Error saving post.'});
+    }
+    finally {
     }
 });
 
 // Define create account post route
-app.post("/create-account", async (req, res) => {
+app.post("/api/signup", async (req, res) => {
 
     try {
 
@@ -130,22 +133,28 @@ app.post("/create-account", async (req, res) => {
         const insertQuery = `INSERT INTO users (user_id, name, password) 
         VALUES ($1, $2, $3)`;
 
-        await db.query(insertQuery, [req.body.username, req.body.name, req.body.password]);
+        const result = await db.query(insertQuery, [req.body.username, req.body.name, req.body.password]);
+        const newUser = result.rows[0];
 
-        currentUser = new User(req.body.username, req.body.name);
-
-        res.redirect('/');
+        res.json({
+            success: true,
+            user: new User(newUser.user_id, newUser.name)
+        })
     }
     catch (err) {
 
-        console.error("Error occurred while creating account", err);
-        res.status(500).send('Error creating account');
+        if (err.code === '23505') {
+            return res.status(409).json({ success: false, message: 'Username taken'})
+        }
+
+        console.error("Error occurred while creating user: ", err);
+        res.status(500).json({success: false, message: "Error creating account"});
 
     }
 })
 
 // Define sign in post route
-app.post('/sign-in', async (req, res) => {
+app.post('/api/signin', async (req, res) => {
 
     const username = req.body.username;
     const password = req.body.password;
@@ -171,15 +180,17 @@ app.post('/sign-in', async (req, res) => {
                 const user_result = user_db_return.rows[0];
 
                 currentUser = new User(user_result.user_id, user_result.name);
-
                 console.log("User object: ", currentUser);
 
-                return res.redirect('/');
+                return res.json({
+                    success: true,
+                    user: currentUser
+                });
             }
 
             // Otherwise, throw error
             else {
-                res.status(401).send('Incorrect password.');
+                res.status(401).json({success: false, message: 'Incorrect password.'});
             }
         }
         
@@ -187,12 +198,12 @@ app.post('/sign-in', async (req, res) => {
         else {
 
             //Username must not exist in server
-            res.status(401).send('Username does not exist in database. Please create an account.');
+            res.status(401).json({success: false, message: 'Username does not exist in database. Please create an account.'});
         }
 
     } catch (err) {
         console.error("Error occurred while signing in", err)
-        res.status(500).send('Error signing in');
+        res.status(500).json({success: false, message: 'Error signing in'});
     }
 })
 
@@ -203,7 +214,10 @@ app.post('/logout', (req, res) => {
     currentUser = null;
 
     // Redirect to homepage
-    res.redirect('/');
+    res.json({
+        success: true,
+        message: "Successfully logged out"
+    });
 })
 
 function checkLoggedInUser(username) {
@@ -224,7 +238,7 @@ async function getUsernameFromPostID(postID) {
 }
 
 // Define delete route
-app.delete("/posts/:id", async (req, res) => {
+app.delete("/api/blogs/:id", async (req, res) => {
 
     const postID = parseInt(req.params.id);
     const post_username = await getUsernameFromPostID(postID);
@@ -233,7 +247,10 @@ app.delete("/posts/:id", async (req, res) => {
     const authenticatedUser = checkLoggedInUser(post_username);
 
     if (!authenticatedUser) {
-        res.status(401).send('Can only delete your own posts. Please log in as the user of the post you want to delete.');
+        res.status(401).json({
+            success: false,
+            message: 'Can only delete your own posts. Please log in as the user of the post you want to delete.'
+        });
         console.log("Error: user cannot remove post");
         return;
     }
@@ -246,12 +263,12 @@ app.delete("/posts/:id", async (req, res) => {
     }
     catch (error) {
         console.error("Error occured while deleting post", error);
-        res.status(500).send('Error deleting post.');
+        res.status(500).json({success: false, message: 'Error deleting post.'});
     }
 })
 
 // Define edit route
-app.patch("/posts/:id", async (req, res) => {
+app.patch("/api/blogs/:id", async (req, res) => {
 
     // Get Post ID
     const postID = parseInt(req.params.id);
@@ -263,7 +280,9 @@ app.patch("/posts/:id", async (req, res) => {
     console.log("Post username: ", post_username);
 
     if (!authenticatedUser) {
-        res.status(401).send('Can only edit your own posts. Please log in as the user of the post you want to edit.');
+        res.status(401).json({
+            success: false,
+            message: 'Can only edit your own posts. Please log in as the user of the post you want to edit.'});
         console.log("Error: user cannot edit post");
         return;
     }
@@ -284,9 +303,13 @@ app.patch("/posts/:id", async (req, res) => {
     }
     catch (err) {
         console.error("Error occured while deleting post", err);
-        res.status(500).send('Error deleting post.');
+        res.status(500).json({success: false, message: 'Error deleting post.'});
     }
 })
+
+app.get("*splat", (req, res) => {
+    res.sendFile(path.join(__dirname, 'index.html'));
+});
 
 app.listen(port, () => {
     console.log(`Listening on port ${port}`);
