@@ -12,16 +12,16 @@ const port = 3000;
 
 // Add middleware
 app.use(express.urlencoded({ extended: true }));
-app.use(express.static('static'))
 app.use(express.json());
 app.use(cors());
+// app.use(express.static(path.join(__dirname, "my-react-app/dist")));
 
 // Create database connection
 const db = new pg.Pool({
     user: "postgres",
     host: "localhost",
     database: "blogdb",
-    password: "",
+    password: "postgresPassword",
     port: 5432
 });
 
@@ -43,8 +43,31 @@ async function getBlogPosts(){
         }
 
     catch(err) {
-        console.error("Error executing blog posts queery", err.stack);
+        console.error("Error executing blog posts query", err.stack);
         throw new Error("Could not retrieve posts");
+    }
+}
+
+async function getBlogPost(postId) {
+    try {
+
+        const res = await db.query(`SELECT blog_id, title, body, creator_user_id, users.name 
+        FROM blogs
+        INNER JOIN users ON blogs.creator_user_id = users.user_id
+        WHERE blog_id = $1`, [postId]);
+
+        // Handle logic for creating posts here
+        const row = res.rows[0];
+
+        console.log("ROW: ", row);
+
+        return new Post(
+                row.blog_id, row.title, row.body, row.creator_user_id, row.name
+        );
+
+    } catch (err) {
+        console.error("Error executing blog post query", err.stack);
+        throw new Error("Could not retrieve post");
     }
 }
 
@@ -73,6 +96,21 @@ class Post {
     }
 }
 
+// Define logout route
+app.post("/api/logout", (req, res) => {
+
+    console.log("LOGOUT CALLED");
+
+    // Set currentUser to null
+    currentUser = null;
+
+    // Redirect to homepage
+    res.json({
+        success: true,
+        message: "Successfully logged out"
+    });
+})
+
 // Define get route
 app.get('/api/blogs', async (req, res) => {
 
@@ -91,6 +129,27 @@ app.get('/api/blogs', async (req, res) => {
         res.status(500).json({success: false, message: "Error loading blog posts"});
     }
 });
+
+// Define get route for specific post
+app.get('/api/blogs/:id', async (req, res) => {
+
+    // get specific post id
+    const postId = parseInt(req.params.id);
+
+    console.log("POST ID: ", postId);
+    
+    try {
+
+        // Attempt to get blog post
+        const post = await getBlogPost(postId);
+
+        // Send to frontend
+        res.json(post);
+
+    } catch (err) {
+        res.status(500).json({success: false, message: "Error retrieving blog post"});
+    }
+})
 
 // Define post route (post creation)
 app.post("/api/blogs", async (req, res) => {
@@ -131,10 +190,12 @@ app.post("/api/signup", async (req, res) => {
 
         // attempt insert query
         const insertQuery = `INSERT INTO users (user_id, name, password) 
-        VALUES ($1, $2, $3)`;
+        VALUES ($1, $2, $3) RETURNING user_id, name`;
 
         const result = await db.query(insertQuery, [req.body.username, req.body.name, req.body.password]);
         const newUser = result.rows[0];
+
+        console.log("NEW USER: ")
 
         res.json({
             success: true,
@@ -154,7 +215,7 @@ app.post("/api/signup", async (req, res) => {
 })
 
 // Define sign in post route
-app.post('/api/signin', async (req, res) => {
+app.post("/api/signin", async (req, res) => {
 
     const username = req.body.username;
     const password = req.body.password;
@@ -164,23 +225,17 @@ app.post('/api/signin', async (req, res) => {
         // Verify username exists in users table
         const result = await db.query(`SELECT * FROM users WHERE user_id = $1`, [username]);
 
-        console.log("Username check result: ", result.rows);
-        console.log("Passed in password: ", password)
-
         // If result rows > 0
         if (result.rows.length > 0) {
 
             // Verify password is the same
             if(result.rows[0].password === password) {
 
-                console.log("Passwords same")
-
                 // Get name and username from database
                 const user_db_return = await db.query(`SELECT user_id, name FROM users WHERE user_id = $1`, [username]);
                 const user_result = user_db_return.rows[0];
 
                 currentUser = new User(user_result.user_id, user_result.name);
-                console.log("User object: ", currentUser);
 
                 return res.json({
                     success: true,
@@ -205,19 +260,6 @@ app.post('/api/signin', async (req, res) => {
         console.error("Error occurred while signing in", err)
         res.status(500).json({success: false, message: 'Error signing in'});
     }
-})
-
-// Define logout route
-app.post('/logout', (req, res) => {
-
-    // Set currentUser to null
-    currentUser = null;
-
-    // Redirect to homepage
-    res.json({
-        success: true,
-        message: "Successfully logged out"
-    });
 })
 
 function checkLoggedInUser(username) {
@@ -287,8 +329,6 @@ app.patch("/api/blogs/:id", async (req, res) => {
         return;
     }
 
-    console.log(`POST TO EDIT ID: ${postID}`);
-
     // Send database query
     try {
 
@@ -306,10 +346,6 @@ app.patch("/api/blogs/:id", async (req, res) => {
         res.status(500).json({success: false, message: 'Error deleting post.'});
     }
 })
-
-app.get("*splat", (req, res) => {
-    res.sendFile(path.join(__dirname, 'index.html'));
-});
 
 app.listen(port, () => {
     console.log(`Listening on port ${port}`);
