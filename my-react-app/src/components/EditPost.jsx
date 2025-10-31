@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, Link, useParams } from 'react-router-dom';
 
-function EditPost({ currentUser}) {
+function EditPost({ currentUser }) {
     const { postId } = useParams();
-    const [title, setTitle] = useState('');
-    const [content, setContent] = useState('');
+    const [username, setUsername] = useState('');
+    const [author, setAuthor] = useState('');
+    const [formData, setFormData] = useState({ title: '', content: '' });
+    const navigate = useNavigate();
 
     console.log("POST ID: ", postId);
 
@@ -13,18 +15,88 @@ function EditPost({ currentUser}) {
             const response = (await fetch(`/api/blogs/${postId}`));
             const data = await response.json();
 
-            console.log("RESPONSE DATA: ", response);
+            console.log("RESPONSE DATA: ", data);
 
-            setTitle(data.title);
-            setContent(data.content);
+            setUsername(data.username);
+            setAuthor(data.author);
+            setFormData({
+                title: data.title,
+                content: data.content
+            });
         }
+
+        console.log("TEST");
         fetchPost();
-    })
+    }, [postId]);
+
+    const handleSubmit = async(e) => {
+        e.preventDefault();
+
+        console.log("SUBMIT REQUESTED, FORM DATA: ", formData);
+
+        try {
+            const response = await fetch(`/api/blogs/${postId}`, {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(formData)
+            })
+
+            if (response.ok) {
+                // Successfully updated on the server
+                console.log('Post updated successfully!');
+                // Navigate the user away from the edit form after success
+                navigate(`/`); // Or navigate('/')
+
+            } else {
+                const errorText = await response.json();
+                console.error('Update failed:', response.status, errorText);
+                // Optionally show an alert to the user
+                alert(`Update failed: ${response.statusText}, ${errorText.message}`);
+            }
+
+        } catch(err) {
+            console.error('Network Error during submission:', err);
+            alert('A network error occurred. Please check your connection.');
+        }
+    }
+
+    const handleChange = (e) => {
+    const { name, value } = e.target;
+    
+    // setFormData is called here!
+    setFormData(prevFormData => ({
+        ...prevFormData, // 👈 Ensures other fields (like content) aren't lost
+        [name]: value,   // 👈 Updates the specific field (like title)
+    }));
+};
 
     return (
         <div>
-            <p>TITLE: {title}</p>
-            <p>CONTENT: {content}</p>
+            <p>AUTHOR: {author}</p>
+            <p>USERNAME: {username}</p>
+
+            <form onSubmit={handleSubmit}>
+                <label htmlFor='Title'>Title</label>
+                <br></br>
+                <input 
+                    id="title"
+                    name="title"
+                    type="text"
+                    value={formData.title}
+                    onChange={handleChange}
+                />
+                <br></br>
+                <input 
+                    id="content"
+                    name="content"
+                    type="text"
+                    value={formData.content}
+                    onChange={handleChange}
+                />
+            <button type="submit">Submit</button>
+            </form>
         </div>
     )
 }
