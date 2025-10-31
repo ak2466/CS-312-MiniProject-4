@@ -1,0 +1,43 @@
+body {
+    font-family: sans-serif;
+}
+
+.post-container {
+    margin: 20px;
+    padding: 10px 30px;
+    background-color: 	#202020;
+    color: white;
+    border-radius: 10px;
+}
+
+button, .link-button {
+    font-size: medium;
+    text-decoration: none;
+    background-color: white;
+    border: solid black 2px;
+    color: black;
+    padding: 6px 12px;
+    border-radius: 10px;
+    margin: 2px;
+    cursor: pointer;
+}
+
+.container {
+    padding: 10px;
+    border-radius: 10px;
+    border: solid black 1px;
+    margin: 30px;
+}
+
+.editor-container {
+    padding: 30px;
+    background-color: white;
+}
+
+.fields-container {
+    margin-bottom: 10px;
+}
+
+input[type="text"], input[type="password"], textarea, label {
+    margin: 8px;
+}

@@ -11,7 +11,7 @@ function PostItem({ post, currentUser, onDelete }) {
     };
 
     return (
-        <div>
+        <div class="post-container">
             <h2>{post.title}</h2>
             <p>{post.author} ({post.username})</p>
             <p>{post.content}</p>

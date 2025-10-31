@@ -59,7 +59,7 @@ function SignUp({ setCurrentUser }) {
   };
 
   return (
-    <section className="sign-up-page">
+    <section className="auth-page">
       <h1>🔐 Sign Up</h1>
       <form onSubmit={handleSubmit} className="auth-form">
         <div>

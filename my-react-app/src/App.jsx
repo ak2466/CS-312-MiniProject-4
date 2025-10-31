@@ -8,6 +8,7 @@ import SignIn from './components/SignIn';
 import SignUp from './components/SignUp';
 import Header from './components/Header'; // A simple navigation bar
 import EditPost from './components/EditPost';
+import './index.css';
 
 function App() {
   // State to hold the current user
@@ -34,7 +35,7 @@ function App() {
           <Route path="/signup" element={<SignUp setCurrentUser={setCurrentUser} />} />
 
           {/* Add Edit/Delete routes later! */}
-          <Route path="/edit/:postId" element={<EditPost />} />
+          <Route path="/edit/:postId" element={<EditPost currentUser={currentUser}/>} />
 
         </Routes>
       </div>

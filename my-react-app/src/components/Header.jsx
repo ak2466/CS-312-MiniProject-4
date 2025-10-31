@@ -56,12 +56,11 @@ function Header({ title, currentUser, setCurrentUser }) {
                 {currentUser ? (
                     // --- User is Logged In ---
                     <>
-                        {/* Link to create a new post */}
-                        <Link to="/create">Write Post</Link>
-                        <span style={{ fontWeight: 'bold' }}>
+                        <span>
                             Hello, {currentUser.name}!
                         </span>
-                        <button onClick={handleLogout} style={{ padding: '8px 12px', cursor: 'pointer' }}>
+                        <Link to="/create" class="link-button">Write Post</Link>
+                        <button onClick={handleLogout}>
                             Log Out
                         </button>
                     </>

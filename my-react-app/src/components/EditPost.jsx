@@ -8,7 +8,15 @@ function EditPost({ currentUser }) {
     const [formData, setFormData] = useState({ title: '', content: '' });
     const navigate = useNavigate();
 
-    console.log("POST ID: ", postId);
+    if ( !currentUser) {
+        return (
+            <div>
+                <h1>Edit Post</h1>
+                <p>You must be logged in to edit a post.
+                    Please log in or create an account.</p>
+            </div>
+        )
+    }
 
     useEffect(() => {
         async function fetchPost() {
@@ -73,9 +81,9 @@ function EditPost({ currentUser }) {
 };
 
     return (
-        <div>
-            <p>AUTHOR: {author}</p>
-            <p>USERNAME: {username}</p>
+        <div className='container'>
+            <p>Author: {author}</p>
+            <p>Username: {username}</p>
 
             <form onSubmit={handleSubmit}>
                 <label htmlFor='Title'>Title</label>

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom'; // Hook to navigate after success
+import { useNavigate } from 'react-router-dom';
 
 function CreatePost({ currentUser }) {
   const [title, setTitle] = useState('');
@@ -52,11 +52,13 @@ function CreatePost({ currentUser }) {
   };
 
   return (
-    <section>
+    <section className='editor-container'>
       <h1>📝 Create a New Post</h1>
       <form onSubmit={handleSubmit}>
+      <div className='fields-container'>
         <div>
           <label htmlFor="title">Title:</label>
+          <br></br>
           <input
             id="title"
             type="text"
@@ -67,6 +69,7 @@ function CreatePost({ currentUser }) {
         </div>
         <div>
           <label htmlFor="content">Content:</label>
+          <br></br>
           <textarea
             id="content"
             value={content}
@@ -74,6 +77,7 @@ function CreatePost({ currentUser }) {
             required
           />
         </div>
+      </div>
         <button type="submit">Publish Post</button>
         {message && <p className={message.startsWith('Error') ? 'error' : 'success'}>{message}</p>}
       </form>

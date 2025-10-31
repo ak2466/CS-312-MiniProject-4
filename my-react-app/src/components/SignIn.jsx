@@ -55,9 +55,9 @@ function SignIn({ setCurrentUser }) {
   };
 
   return (
-    <section className="sign-in-page">
+    <section className="auth-page">
       <h1>🔐 Sign In</h1>
-      <form onSubmit={handleSubmit} className="auth-form">
+      <form onSubmit={handleSubmit}>
         <div>
           <label htmlFor="username">Username:</label>
           <input
