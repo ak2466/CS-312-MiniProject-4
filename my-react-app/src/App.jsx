@@ -1,12 +1,10 @@
-// npm install react-router-dom
-
 import { useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
 import PostList from './components/PostList';
 import CreatePost from './components/CreatePost';
 import SignIn from './components/SignIn';
 import SignUp from './components/SignUp';
-import Header from './components/Header'; // A simple navigation bar
+import Header from './components/Header';
 import EditPost from './components/EditPost';
 import './index.css';
 
@@ -14,7 +12,6 @@ function App() {
   // State to hold the current user
   const [currentUser, setCurrentUser] = useState(null);
 
-  // In a real app, you might check localStorage here to see if a user is already signed in
 
   return (
     <Router>

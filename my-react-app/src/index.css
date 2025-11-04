@@ -14,7 +14,7 @@ button, .link-button {
     font-size: medium;
     text-decoration: none;
     background-color: white;
-    border: solid black 2px;
+    border: solid black 1px;
     color: black;
     padding: 6px 12px;
     border-radius: 10px;

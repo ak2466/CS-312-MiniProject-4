@@ -156,6 +156,9 @@ app.post("/api/blogs", async (req, res) => {
 
     const {title, content, creator_user_id} = req.body;
 
+    console.log("POST REQUEST MADE: ", req.body);
+    console.log("CURRENT USER: ", currentUser);
+
     if (!creator_user_id) { 
         return res.status(401).json({ 
             success: false, 
@@ -195,11 +198,15 @@ app.post("/api/signup", async (req, res) => {
         const result = await db.query(insertQuery, [req.body.username, req.body.name, req.body.password]);
         const newUser = result.rows[0];
 
+        console.log(req.body)
+
+        currentUser = new User(newUser.user_id, newUser.name);
+
         console.log("NEW USER: ")
 
         res.json({
             success: true,
-            user: new User(newUser.user_id, newUser.name)
+            user: currentUser
         })
     }
     catch (err) {

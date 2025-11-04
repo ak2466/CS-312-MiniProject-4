@@ -58,24 +58,6 @@ function PostList({ currentUser }) {
     }
   };
 
-  const handleEdit = async(postID) => {
-        if (!currentUser) {
-        alert("You must be logged in to edit posts.");
-        return;
-        }
-
-        try {
-            const response = await fetch(`api/blogs/${postID}`, {
-                method: 'PATCH',
-                body: JSON.stringify({
-
-                })
-            })
-        } catch(err) {
-            console.error("Edit error:", err);
-        }
-  }
-
   return (
     <section>
       {posts.length === 0 ? (

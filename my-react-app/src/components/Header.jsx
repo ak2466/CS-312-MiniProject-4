@@ -11,7 +11,7 @@ function Header({ title, currentUser, setCurrentUser }) {
 
     const handleLogout = async () => {
         try {
-            // 1. Call the Express backend logout route
+            // Call the Express backend logout route
             const response = await fetch('/api/logout', {
                 method: 'POST',
             });
@@ -24,9 +24,9 @@ function Header({ title, currentUser, setCurrentUser }) {
             console.log(`LOGOUT RESPONSE: ${responseData}`)
 
             if (response.ok) {
-                // 2. Clear the local React user state
+                // Clear the local React user state
                 setCurrentUser(null);
-                // 3. Navigate back to the homepage
+                // Navigate to the homepage
                 navigate('/');
             } else {
                 alert('Logout failed on the server.');

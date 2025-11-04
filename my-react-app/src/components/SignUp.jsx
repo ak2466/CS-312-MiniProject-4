@@ -59,11 +59,13 @@ function SignUp({ setCurrentUser }) {
   };
 
   return (
-    <section className="auth-page">
+    <section className="editor-container">
       <h1>🔐 Sign Up</h1>
       <form onSubmit={handleSubmit} className="auth-form">
+      <div className='fields-container'>
         <div>
           <label htmlFor="username">Username:</label>
+          <br></br>
           <input
             id="username"
             type="text"
@@ -74,6 +76,7 @@ function SignUp({ setCurrentUser }) {
         </div>
         <div>
           <label htmlFor="name">Name:</label>
+          <br></br>
           <input
             id="name"
             type="text"
@@ -84,6 +87,7 @@ function SignUp({ setCurrentUser }) {
         </div>
         <div>
           <label htmlFor="password">Password:</label>
+          <br></br>
           <input
             id="password"
             type="password"
@@ -92,6 +96,7 @@ function SignUp({ setCurrentUser }) {
             required
           />
         </div>
+      </div>
         
         {/* Display Error Message */}
         {error && <p className="error-message" style={{color: 'red', margin: '10px 0'}}>{error}</p>}

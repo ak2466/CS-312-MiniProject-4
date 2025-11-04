@@ -15,7 +15,7 @@ function SignIn({ setCurrentUser }) {
     e.preventDefault();
     setError(null); // Clear previous errors
     
-    // Simple client-side validation check
+    // Check for user and password
     if (!username || !password) {
         setError("Please enter both username and password.");
         return;
@@ -55,11 +55,13 @@ function SignIn({ setCurrentUser }) {
   };
 
   return (
-    <section className="auth-page">
+    <section className="editor-container">
       <h1>🔐 Sign In</h1>
       <form onSubmit={handleSubmit}>
+      <div className='fields-container'>
         <div>
           <label htmlFor="username">Username:</label>
+          <br></br>
           <input
             id="username"
             type="text"
@@ -70,6 +72,7 @@ function SignIn({ setCurrentUser }) {
         </div>
         <div>
           <label htmlFor="password">Password:</label>
+          <br></br>
           <input
             id="password"
             type="password"
@@ -78,6 +81,7 @@ function SignIn({ setCurrentUser }) {
             required
           />
         </div>
+      </div>
         
         {/* Display Error Message */}
         {error && <p className="error-message" style={{color: 'red', margin: '10px 0'}}>{error}</p>}

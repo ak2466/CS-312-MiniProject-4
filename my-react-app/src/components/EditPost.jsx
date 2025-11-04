@@ -73,7 +73,7 @@ function EditPost({ currentUser }) {
     const handleChange = (e) => {
     const { name, value } = e.target;
     
-    // setFormData is called here!
+    // setFormData is called here
     setFormData(prevFormData => ({
         ...prevFormData, // 👈 Ensures other fields (like content) aren't lost
         [name]: value,   // 👈 Updates the specific field (like title)
@@ -81,11 +81,12 @@ function EditPost({ currentUser }) {
 };
 
     return (
-        <div className='container'>
+        <div className='editor-container'>
             <p>Author: {author}</p>
             <p>Username: {username}</p>
 
             <form onSubmit={handleSubmit}>
+            <div className='fields-container'>
                 <label htmlFor='Title'>Title</label>
                 <br></br>
                 <input 
@@ -103,6 +104,7 @@ function EditPost({ currentUser }) {
                     value={formData.content}
                     onChange={handleChange}
                 />
+            </div>
             <button type="submit">Submit</button>
             </form>
         </div>
