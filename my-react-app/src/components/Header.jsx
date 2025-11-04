@@ -45,7 +45,7 @@ function Header({ title, currentUser, setCurrentUser }) {
             padding: '10px 20px', 
             borderBottom: '1px solid #ccc' 
         }}>
-            {/* Blog Title and Home Link */}
+            {/* Blog title and homepage link */}
             <h1>
                 <Link to="/" style={{ textDecoration: 'none', color: 'inherit' }}>
                     {title}
@@ -54,7 +54,7 @@ function Header({ title, currentUser, setCurrentUser }) {
 
             <nav style={{ display: 'flex', gap: '15px', alignItems: 'center' }}>
                 {currentUser ? (
-                    // --- User is Logged In ---
+                    //  User is logged in
                     <>
                         <span>
                             Hello, {currentUser.name}!
@@ -65,7 +65,7 @@ function Header({ title, currentUser, setCurrentUser }) {
                         </button>
                     </>
                 ) : (
-                    // --- User is Logged Out ---
+                    // User is logged out
                     <>
                         <Link to="/signin">Sign In</Link>
                         <Link to="/signup">Sign Up</Link>

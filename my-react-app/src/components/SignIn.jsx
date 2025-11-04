@@ -22,7 +22,6 @@ function SignIn({ setCurrentUser }) {
     }
 
     try {
-      // 1. Send authentication data to the Express backend via the Vite proxy
       const response = await fetch('/api/signin', {
         method: 'POST',
         headers: {
@@ -35,17 +34,16 @@ function SignIn({ setCurrentUser }) {
       const data = await response.json();
 
       if (response.ok && data.success) {
-        // 2. Success: Update the global state in App.jsx and clear inputs
+        // Update the global state in App.jsx and clear inputs
         setCurrentUser(data.user);
         setUsername('');
         setPassword('');
         
-        // 3. Redirect the user to the homepage
+        // Redirect the user to the homepage
         navigate('/'); 
 
       } else {
-        // 4. Failure: Display the specific error message sent from the backend
-        // (e.g., 'Incorrect password.' or 'Username does not exist...')
+        // Failure: Display error message sent from the backend
         setError(data.message || 'An unknown sign-in error occurred.');
       }
     } catch (err) {

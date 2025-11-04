@@ -23,7 +23,7 @@ function SignUp({ setCurrentUser }) {
     }
 
     try {
-      // 1. Send authentication data to the Express backend via the Vite proxy
+      // Send authentication data to the Express backend via the Vite proxy
       const response = await fetch('/api/signup', {
         method: 'POST',
         headers: {
@@ -38,17 +38,17 @@ function SignUp({ setCurrentUser }) {
       const data = await response.json();
 
       if (response.ok && data.success) {
-        // 2. Success: Update the global state in App.jsx and clear inputs
+        // Success: Update the global state in App.jsx and clear inputs
         setCurrentUser(data.user);
         setUsername('');
         setName('');
         setPassword('');
         
-        // 3. Redirect the user to the homepage
+        // Redirect the user to the homepage
         navigate('/'); 
 
       } else {
-        // 4. Failure: Display the specific error message sent from the backend
+        // Failure: Display the specific error message sent from the backend
         // (e.g., 'Incorrect password.' or 'Username does not exist...')
         setError(data.message || 'An unknown sign-up error occurred.');
       }

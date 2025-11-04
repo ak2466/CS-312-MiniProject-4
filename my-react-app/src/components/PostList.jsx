@@ -7,7 +7,7 @@ function PostList({ currentUser }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // useEffect Hook: Used for fetching data (a "side effect")
+  // useEffect fetches data 
   useEffect(() => {
     async function fetchPosts() {
       try {
@@ -25,12 +25,12 @@ function PostList({ currentUser }) {
       }
     }
     fetchPosts();
-  }, []); // The empty array [] means this runs only once after the initial render
+  }, []); // empty array means this runs only once after the initial render
 
   if (loading) return <h2>Loading posts...</h2>;
   if (error) return <h2>Error: {error}</h2>;
 
-  // Function to handle deletion (you'll pass this down to a smaller Post component)
+  // Function to handle deletion
   const handleDelete = async (postId) => {
     // Basic check before sending the request
     if (!currentUser) {

@@ -29,7 +29,7 @@ function CreatePost({ currentUser }) {
         body: JSON.stringify({
           title: title,
           content: content,
-          // Use the creator_user_id from the *frontend* currentUser state
+          // Use the creator_user_id from the frontend currentUser state
           creator_user_id: currentUser.username, 
         }),
       });
@@ -43,7 +43,7 @@ function CreatePost({ currentUser }) {
         setContent('');
         setTimeout(() => navigate('/'), 1500); 
       } else {
-        // Display error message from the backend (e.g., "User ID missing. Please sign in.")
+        // Display error message from the backend
         setMessage(`Error: ${data.message || 'Failed to create post.'}`);
       }
     } catch (err) {
